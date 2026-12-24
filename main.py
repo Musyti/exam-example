@@ -1,4 +1,5 @@
 import logging
+from pathlib import Path
 
 import uvicorn
 from fastapi import FastAPI
@@ -7,6 +8,7 @@ from fastapi.staticfiles import StaticFiles
 
 from src.controllers.products import router as products_router
 from src.controllers.auth import router as auth_router
+from src.controllers.orders import router as orders_router
 
 logger = logging.getLogger(__name__)
 app = FastAPI(
@@ -15,11 +17,13 @@ app = FastAPI(
     version="1.0.0",
 )
 
-app.mount("/api/images", StaticFiles(directory="src/static/images"), name="images")
+imagesDir = Path("src/static/images")
+imagesDir.mkdir(parents=True, exist_ok=True)
+app.mount("/api/images", StaticFiles(directory=str(imagesDir)), name="images")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],  # адрес фронтенда в режиме разработки
+    allow_origins=["http://localhost:5173"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -27,6 +31,7 @@ app.add_middleware(
 
 app.include_router(products_router)
 app.include_router(auth_router)
+app.include_router(orders_router)
 
 @app.get("/api/")
 async def root():
