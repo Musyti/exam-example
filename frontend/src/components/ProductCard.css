@@ -48,3 +48,15 @@
     align-items: center;
     padding-top: 75px;
 }
+
+.product-card.discount {
+    background-color: #2E8B57
+}
+.product-card.notEnough {
+    background-color: #0582a1
+}
+
+.row-price {
+    text-decoration: line-through;
+    color: #8f2525
+}

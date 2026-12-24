@@ -15,6 +15,7 @@ export default function Login() {
         try {
             const response = await axios.post('api/auth', {login, password})
             localStorage.setItem('token', response.data.token);
+            localStorage.setItem('role', response.data.role);
             navigate('/products');
         } catch (error) {
             setError(error.response?.data?.detail || 'Ошибка при входе');

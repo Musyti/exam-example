@@ -16,6 +16,7 @@ class LoginResponse(BaseModel):
     surname: str
     name: str
     partonymic: str
+    role: int
     token: str
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
@@ -35,13 +36,14 @@ def checkPass(body: LoginRequest):
     conn = getConnection()
     try:
         cursor = conn.cursor(as_dict=True)
-        cursor.execute(f"SELECT login, pass, surname, name, patronymic FROM users WHERE login = %s", body.login)
+        cursor.execute(f"SELECT login, pass, surname, name, patronymic, role_id FROM users WHERE login = %s", body.login)
         user = cursor.fetchone()
         if context.verify(body.password, user["pass"]):
             return LoginResponse(
                 surname=user["surname"],
                 name=user["name"],
                 partonymic=user["patronymic"],
+                role=user["role_id"],
                 token=createToken(user["login"])
             )
     finally:
@@ -55,14 +57,16 @@ def createToken(login: str):
     }
     return jwt.encode(body, "secret", algorithm="HS256")
 
-def checkToken(token: str):
+def checkToken(token: str | None):
+    if not token:
+        return None
     payload = jwt.decode(token=token, key="secret", algorithms=["HS256"])
     login =payload.get("sub")
     conn = getConnection()
     try:
         cursor = conn.cursor(as_dict=True)
         cursor.execute(f"""
-        SELECT login, roles.name 
+        SELECT login, roles.name, role_id 
         FROM users 
         join roles on users.role_id = roles.id 
         WHERE login = %s
